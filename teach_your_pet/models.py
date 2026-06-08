@@ -151,6 +151,23 @@ class TeachResult:
 
 
 @dataclass
+class ChatModelConfig:
+    provider: Literal["ark", "heuristic", "custom"] = "ark"
+    model: str = "ep-20260224155825-66kc4"
+    base_url: str = "https://ark.cn-beijing.volces.com/api/v3"
+    api_key_env: str = "ARK_API_KEY"
+    timeout: float = 3.0
+
+
+@dataclass
+class ModuleModelConfig:
+    router: ChatModelConfig = field(default_factory=ChatModelConfig)
+    teaching: ChatModelConfig = field(default_factory=ChatModelConfig)
+    respond: ChatModelConfig = field(default_factory=ChatModelConfig)
+    safety: ChatModelConfig = field(default_factory=ChatModelConfig)
+
+
+@dataclass
 class EngineConfig:
     device_id: str = "toy"
     user_id: str = "default_user"
@@ -159,3 +176,4 @@ class EngineConfig:
     child_mode: bool = True
     allow_stranger_teaching: bool = False
     unknown_sound: str = "curious_wu"
+    models: ModuleModelConfig = field(default_factory=ModuleModelConfig)

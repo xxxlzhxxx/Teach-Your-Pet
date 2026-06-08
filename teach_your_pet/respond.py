@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from time import time
 
+from .llm import HeuristicResponseProvider, ResponseProvider
 from .matching import best_scene_match, can_recall_now
 from .memory import SceneStore
 from .models import ContextSnapshot, EngineConfig, ExpressionCommand, RespondDecision, SceneMemory, Skill
@@ -9,10 +10,17 @@ from .safety import SafetyPolicy
 
 
 class RespondModule:
-    def __init__(self, scenes: SceneStore, safety: SafetyPolicy, config: EngineConfig) -> None:
+    def __init__(
+        self,
+        scenes: SceneStore,
+        safety: SafetyPolicy,
+        config: EngineConfig,
+        response_provider: ResponseProvider | None = None,
+    ) -> None:
         self.scenes = scenes
         self.safety = safety
         self.config = config
+        self.response_provider = response_provider or HeuristicResponseProvider()
 
     def respond(self, context: ContextSnapshot) -> RespondDecision:
         match = best_scene_match(context, self.scenes.list())
@@ -31,7 +39,7 @@ class RespondModule:
         if skill is None:
             return self._non_verbal("no_speech_skill", confidence=score)
 
-        text = self._render_text(skill, scene, score)
+        text = self._render_text(context, skill, scene, score)
         scene.usage_count += 1
         scene.last_used_at = time()
         return RespondDecision(
@@ -52,14 +60,11 @@ class RespondModule:
                 return skill
         return None
 
-    def _render_text(self, skill: Skill, scene: SceneMemory, score: float) -> str:
+    def _render_text(self, context: ContextSnapshot, skill: Skill, scene: SceneMemory, score: float) -> str:
         text = str(skill.payload.get("text", ""))
-        mastery = max(scene.mastery, skill.mastery)
-        if score < 0.72 or mastery < 0.35:
+        if score < 0.72:
             return f"呜...{text}？"
-        if mastery > 0.75:
-            return f"{text}！"
-        return text
+        return self.response_provider.render_response(context, scene, skill, text)
 
     def _non_verbal(self, reason: str, confidence: float = 0.0) -> RespondDecision:
         command = ExpressionCommand("speaker.sound", {"sound": self.config.unknown_sound})

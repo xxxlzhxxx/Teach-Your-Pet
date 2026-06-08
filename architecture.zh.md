@@ -468,6 +468,49 @@ sequenceDiagram
 
 对外接口应该尽量小，但允许高级开发者自定义 Router。
 
+### 交钥匙模型配置
+
+Teach-Your-Pet 默认提供可直接运行的模型配置：Router、Teaching、Respond 都可以使用低延迟 seed mini，也可以在没有模型环境时回退到本地启发式逻辑。
+
+更重要的是，每个模块都可以单独配置模型：
+
+```ts
+EngineConfig({
+  models: {
+    router: {
+      provider: "ark",
+      model: "ep-20260224155825-66kc4",
+      timeout: 1.5
+    },
+    teaching: {
+      provider: "ark",
+      model: "ep-20260224155825-66kc4",
+      timeout: 3.0
+    },
+    respond: {
+      provider: "heuristic"
+    }
+  }
+})
+```
+
+模块分工：
+
+- Router 模型：判断 Teach / Respond / Correct / Ignore
+- Teaching 模型：把教学时刻整理成场景计划，例如 anchor、召回策略、scene type
+- Respond 模型：在已学习话术内做轻微表达变化
+- Safety 模型：后续可用于更复杂的学习和输出安全判断
+
+高级开发者可以不用内置模型，直接注入自定义 provider：
+
+```ts
+TeachYourPetEngine({
+  intentProvider,
+  sceneProvider,
+  responseProvider
+})
+```
+
 ### 初始化
 
 ```ts

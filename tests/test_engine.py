@@ -1,8 +1,10 @@
 from teach_your_pet import (
+    ChatModelConfig,
     ConfigurableRouter,
     EngineConfig,
     Event,
     InteractionRoute,
+    ModuleModelConfig,
     TeachYourPetEngine,
 )
 
@@ -69,3 +71,21 @@ def test_custom_router_signal_can_force_teach() -> None:
 
     route = sdk.route()
     assert route.route in {InteractionRoute.TEACH, InteractionRoute.CONFIRM_TEACH}
+
+
+def test_each_module_can_use_configured_model_provider() -> None:
+    sdk = TeachYourPetEngine(
+        EngineConfig(
+            models=ModuleModelConfig(
+                router=ChatModelConfig(provider="heuristic"),
+                teaching=ChatModelConfig(provider="heuristic"),
+                respond=ChatModelConfig(provider="heuristic"),
+            )
+        )
+    )
+
+    sdk.observe(Event(type="vision.object_detected", payload={"label": "carrot", "position": "foreground"}))
+    result = sdk.step(Event(type="audio.user_speech", payload={"transcript": "这是萝卜"}))
+
+    assert result["route"] == "teach"
+    assert len(sdk.scenes.list()) == 1

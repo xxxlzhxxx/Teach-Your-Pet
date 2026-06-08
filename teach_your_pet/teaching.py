@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
+from .llm import HeuristicSceneFormationProvider, SceneFormationProvider
 from .memory import SceneStore, ShortTermMemory
 from .models import (
     ContextSnapshot,
@@ -20,35 +21,53 @@ class SceneFormationStrategy(Protocol):
 
 
 class DefaultSceneFormationStrategy:
+    def __init__(self, provider: SceneFormationProvider | None = None) -> None:
+        self.provider = provider or HeuristicSceneFormationProvider()
+
     def form_scene(self, context: ContextSnapshot, text: str, taught_by: str | None = None) -> SceneMemory:
+        plan = self.provider.refine_scene_plan(context, text)
+        anchor_modality = plan.get("anchor_modality")
         obj = context.foreground_object()
-        if obj:
+        if anchor_modality == "vision" and obj:
             anchor = SceneAnchor(
                 modality="vision",
-                label=obj.label or text,
+                label=plan.get("anchor_label") or obj.label or text,
                 embedding=obj.embedding,
                 metadata={"position": obj.position},
             )
-            scene_type = "object_naming"
-            display_name = text
-            recall_policy = RecallPolicy(min_confidence=0.65, require_user_question=True)
-        elif context.latest_event_type("touch."):
-            event_type = context.latest_event_type("touch.")
+            scene_type = str(plan.get("scene_type") or "object_naming")
+            display_name = str(plan.get("display_name") or text)
+            recall_policy = RecallPolicy(
+                min_confidence=float(plan.get("min_confidence") or 0.65),
+                require_user_question=bool(plan.get("require_user_question", True)),
+                proactive_allowed=bool(plan.get("proactive_allowed", False)),
+            )
+        elif anchor_modality == "touch" or context.latest_event_type("touch."):
+            event_type = plan.get("anchor_event_type") or context.latest_event_type("touch.")
             anchor = SceneAnchor(modality="touch", event_type=event_type, label=event_type)
-            scene_type = "touch_response"
-            display_name = text
-            recall_policy = RecallPolicy(min_confidence=0.7, proactive_allowed=True)
-        elif context.latest_event_type("motion."):
-            event_type = context.latest_event_type("motion.")
+            scene_type = str(plan.get("scene_type") or "touch_response")
+            display_name = str(plan.get("display_name") or text)
+            recall_policy = RecallPolicy(
+                min_confidence=float(plan.get("min_confidence") or 0.7),
+                proactive_allowed=bool(plan.get("proactive_allowed", True)),
+            )
+        elif anchor_modality == "motion" or context.latest_event_type("motion."):
+            event_type = plan.get("anchor_event_type") or context.latest_event_type("motion.")
             anchor = SceneAnchor(modality="motion", event_type=event_type, label=event_type)
-            scene_type = "motion_response"
-            display_name = text
-            recall_policy = RecallPolicy(min_confidence=0.7, proactive_allowed=True)
+            scene_type = str(plan.get("scene_type") or "motion_response")
+            display_name = str(plan.get("display_name") or text)
+            recall_policy = RecallPolicy(
+                min_confidence=float(plan.get("min_confidence") or 0.7),
+                proactive_allowed=bool(plan.get("proactive_allowed", True)),
+            )
         else:
-            anchor = SceneAnchor(modality="language", label=text)
-            scene_type = "phrase"
-            display_name = text
-            recall_policy = RecallPolicy(min_confidence=0.75, require_user_question=True)
+            anchor = SceneAnchor(modality="language", label=str(plan.get("anchor_label") or text))
+            scene_type = str(plan.get("scene_type") or "phrase")
+            display_name = str(plan.get("display_name") or text)
+            recall_policy = RecallPolicy(
+                min_confidence=float(plan.get("min_confidence") or 0.75),
+                require_user_question=bool(plan.get("require_user_question", True)),
+            )
 
         return SceneMemory(
             display_name=display_name,
@@ -74,11 +93,12 @@ class TeachingModule:
         short_term: ShortTermMemory,
         safety: SafetyPolicy,
         formation: SceneFormationStrategy | None = None,
+        scene_provider: SceneFormationProvider | None = None,
     ) -> None:
         self.scenes = scenes
         self.short_term = short_term
         self.safety = safety
-        self.formation = formation or DefaultSceneFormationStrategy()
+        self.formation = formation or DefaultSceneFormationStrategy(scene_provider)
 
     def teach(self, context: ContextSnapshot, text: str | None = None, taught_by: str | None = None) -> TeachResult:
         taught_text = (text or context.language.taught_text or "").strip()

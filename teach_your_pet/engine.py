@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .llm import ArkSeedMiniProvider, LLMProvider
+from .llm import LLMProvider, ModelRegistry, ResponseProvider, SceneFormationProvider
 from .memory import InMemorySceneStore, SceneStore, ShortTermMemory
 from .models import (
     EngineConfig,
@@ -27,16 +27,35 @@ class TeachYourPetEngine:
         router: ConfigurableRouter | None = None,
         router_config: RouterConfig | None = None,
         intent_provider: LLMProvider | None = None,
+        scene_provider: SceneFormationProvider | None = None,
+        response_provider: ResponseProvider | None = None,
+        model_registry: ModelRegistry | None = None,
         safety_policy: SafetyPolicy | None = None,
     ) -> None:
         self.config = config or EngineConfig()
         self.short_term = short_term_memory or ShortTermMemory()
         self.scenes = scene_store or InMemorySceneStore()
-        self.intent_provider = intent_provider or ArkSeedMiniProvider()
+        self.models = model_registry or ModelRegistry(
+            router=intent_provider,
+            teaching=scene_provider,
+            respond=response_provider,
+            config=self.config.models,
+        )
+        self.intent_provider = self.models.router
         self.router = router or ConfigurableRouter(router_config, self.intent_provider)
         self.safety = safety_policy or BasicSafetyPolicy(self.config)
-        self.teaching = TeachingModule(self.scenes, self.short_term, self.safety)
-        self.responding = RespondModule(self.scenes, self.safety, self.config)
+        self.teaching = TeachingModule(
+            self.scenes,
+            self.short_term,
+            self.safety,
+            scene_provider=self.models.teaching,
+        )
+        self.responding = RespondModule(
+            self.scenes,
+            self.safety,
+            self.config,
+            response_provider=self.models.respond,
+        )
         self._last_context = None
 
     def observe(self, event: Event | dict) -> None:
