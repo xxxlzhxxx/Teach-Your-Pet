@@ -39,7 +39,13 @@ User shows the carrot and asks: "What is this?"
 Toy: "Carrot!"
 ```
 
-The SDK is not primarily a chatbot framework. It is a context, memory, routing, and skill-execution harness for teachable speech.
+The SDK is not primarily a chatbot framework. It is a teaching compiler and runtime harness:
+
+```text
+Teach -> Compile Skill -> Attach Trigger -> Runtime Execute
+```
+
+In other words, a user teaching moment is compiled into a runtime artifact: a trigger/scene anchor plus one or more executable skills.
 
 ## Architecture
 
@@ -48,12 +54,14 @@ flowchart TD
   Input["Multimodal Input\nvision / audio / touch / motion / time"] --> Perception["1. Perception\nstructure raw signals"]
   Perception --> STM["2. Short-Term Memory\nsession context / recent event window"]
   STM --> Router["3. Router\nscore Teach / Respond / Correct / Ignore"]
-  Router -->|Teach| Teaching["4. Teaching Module\nscene formation / skill binding"]
-  Router -->|Respond| Respond["5. Respond Module\nmemory recall / skill selection"]
+  Router -->|Teach| Teaching["4. Teach\ncapture teaching moment"]
+  Teaching --> Compiler["5. Compile Skill\nturn teaching into executable skills"]
+  Compiler --> Trigger["6. Attach Trigger\nscene anchor + recall policy"]
+  Trigger --> LTM["7. Long-Term Memory\ntrigger -> skills"]
+  Router -->|Respond| Respond["8. Runtime Execute\nrecall trigger / run skills"]
   Router -->|Correct| Correction["Correction Path\nupdate existing memory"]
   Router -->|Ignore| NonVerbal["Non-Verbal Response\nsound / face / motion / lights"]
 
-  Teaching --> LTM["6. Long-Term Memory\nscene -> skills"]
   Correction --> LTM
   LTM --> Router
   LTM --> Respond
@@ -69,6 +77,7 @@ flowchart TD
 
 ```text
 teach_your_pet/core        shared dataclasses and config
+teach_your_pet/compiler    compile teaching moments into trigger-attached skills
 teach_your_pet/models      model providers and provider protocols
 teach_your_pet/memory      short-term and long-term memory stores
 teach_your_pet/router      configurable intent routing
@@ -195,7 +204,14 @@ SDK 把这个多模态时刻变成可召回的场景。
 玩具：“萝卜！”
 ```
 
-这个 SDK 不是普通聊天机器人框架，而是一个围绕上下文、长期记忆、意图路由和技能执行的“用户教学式说话”框架。
+这个 SDK 不是普通聊天机器人框架，而是一个“教学编译器 + 运行时”：
+
+```text
+Teach -> Compile Skill -> Attach Trigger -> Runtime Execute
+教学 -> 编译技能 -> 绑定触发器 -> 运行时执行
+```
+
+也就是说，用户的一次教学会被编译成一个运行时产物：触发器/场景锚点，加上一组可执行 skills。
 
 ## 架构图
 
@@ -204,12 +220,14 @@ flowchart TD
   Input["多模态输入\n视觉 / 听觉 / 触觉 / 动作 / 时间"] --> Perception["1. 感知层\n结构化输入"]
   Perception --> STM["2. 短期记忆\n会话上下文 / 最近事件窗口"]
   STM --> Router["3. Router 意图路由层\nTeach / Respond / Correct / Ignore 打分"]
-  Router -->|Teach| Teaching["4. 教学模块\n场景形成 / 技能绑定"]
-  Router -->|Respond| Respond["5. Respond 模块\n记忆召回 / 技能选择"]
+  Router -->|Teach| Teaching["4. Teach\n捕捉教学时刻"]
+  Teaching --> Compiler["5. Compile Skill\n把教学编译成可执行技能"]
+  Compiler --> Trigger["6. Attach Trigger\n场景锚点 + 召回策略"]
+  Trigger --> LTM["7. 长期记忆\nTrigger -> Skills"]
+  Router -->|Respond| Respond["8. Runtime Execute\n召回触发器 / 执行技能"]
   Router -->|Correct| Correction["纠正路径\n更新已有记忆"]
   Router -->|Ignore| NonVerbal["非语言回应\n呜呜 / 表情 / 动作 / 灯光"]
 
-  Teaching --> LTM["6. 长期记忆\n场景 -> Skills"]
   Correction --> LTM
   LTM --> Router
   LTM --> Respond
@@ -225,6 +243,7 @@ flowchart TD
 
 ```text
 teach_your_pet/core        共享数据结构和配置
+teach_your_pet/compiler    把教学时刻编译成绑定触发器的技能
 teach_your_pet/models      模型 provider 和 provider 协议
 teach_your_pet/memory      短期记忆和长期记忆存储
 teach_your_pet/router      可配置意图路由
@@ -307,4 +326,3 @@ python examples/carrot_demo.py
 ```bash
 pytest
 ```
-

@@ -9,6 +9,7 @@ from .core import (
     SceneMemory,
     Skill,
 )
+from .compiler import DefaultSkillCompiler, SkillCompiler
 from .engine import TeachYourPetEngine, TeachableSpeechEngine
 from .memory import InMemorySceneStore, ShortTermMemory
 from .models import (
@@ -26,6 +27,7 @@ from .router import ConfigurableRouter, RouterConfig, RouteRule, Signal
 __all__ = [
     "ArkSeedMiniProvider",
     "ConfigurableRouter",
+    "DefaultSkillCompiler",
     "EngineConfig",
     "Event",
     "ExpressionCommand",
@@ -47,6 +49,7 @@ __all__ = [
     "ShortTermMemory",
     "Signal",
     "Skill",
+    "SkillCompiler",
     "TeachYourPetEngine",
     "TeachableSpeechEngine",
 ]
