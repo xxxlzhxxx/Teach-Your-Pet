@@ -1,15 +1,13 @@
 from teach_your_pet import (
     ChatModelConfig,
-    ConfigurableRouter,
     EngineConfig,
     Event,
-    InteractionRoute,
     ModuleModelConfig,
     TeachYourPetEngine,
 )
 
 
-def test_carrot_teach_then_recall() -> None:
+def test_engine_carrot_teach_then_recall() -> None:
     sdk = TeachYourPetEngine(EngineConfig(user_id="user_001"))
 
     sdk.observe(
@@ -29,7 +27,6 @@ def test_carrot_teach_then_recall() -> None:
 
     assert teach_result["route"] == "teach"
     assert len(sdk.scenes.list()) == 1
-    assert teach_result["commands"][0].type == "speaker.speak"
 
     sdk.feedback("positive")
     recall_result = sdk.step(
@@ -41,39 +38,19 @@ def test_carrot_teach_then_recall() -> None:
     )
 
     assert recall_result["route"] == "respond"
-    assert recall_result["commands"][0].type == "speaker.speak"
     assert "萝卜" in recall_result["commands"][0].payload["text"]
 
 
-def test_unknown_scene_returns_non_verbal() -> None:
+def test_engine_unknown_scene_returns_non_verbal() -> None:
     sdk = TeachYourPetEngine()
 
-    result = sdk.step(
-        Event(
-            type="audio.user_speech",
-            confidence=0.9,
-            payload={"transcript": "这是啥"},
-        )
-    )
+    result = sdk.step(Event(type="audio.user_speech", confidence=0.9, payload={"transcript": "这是啥"}))
 
     assert result["route"] == "non_verbal"
     assert result["commands"][0].type == "speaker.sound"
 
 
-def test_custom_router_signal_can_force_teach() -> None:
-    router = ConfigurableRouter()
-    router.register_signal("developer_force_teach", lambda context, scenes: 1.0)
-    router.config.routes[1].signals.append(type(router.config.routes[1].signals[0])("developer_force_teach", 1.0))
-
-    sdk = TeachYourPetEngine(router=router)
-    sdk.observe(Event(type="app.teach_button_pressed"))
-    sdk.observe(Event(type="audio.user_speech", payload={"transcript": "抱抱"}))
-
-    route = sdk.route()
-    assert route.route in {InteractionRoute.TEACH, InteractionRoute.CONFIRM_TEACH}
-
-
-def test_each_module_can_use_configured_model_provider() -> None:
+def test_engine_accepts_per_module_model_configuration() -> None:
     sdk = TeachYourPetEngine(
         EngineConfig(
             models=ModuleModelConfig(

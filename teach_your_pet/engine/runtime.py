@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-from .llm import LLMProvider, ModelRegistry, ResponseProvider, SceneFormationProvider
-from .memory import InMemorySceneStore, SceneStore, ShortTermMemory
-from .models import (
+from ..core import (
     EngineConfig,
     Event,
     ExpressionCommand,
@@ -11,10 +9,12 @@ from .models import (
     RouteDecision,
     TeachResult,
 )
-from .respond import RespondModule
-from .router import ConfigurableRouter, RouterConfig
-from .safety import BasicSafetyPolicy, SafetyPolicy
-from .teaching import TeachingModule
+from ..memory import InMemorySceneStore, SceneStore, ShortTermMemory
+from ..models import LLMProvider, ModelRegistry, ResponseProvider, SceneFormationProvider
+from ..responding import RespondModule
+from ..router import ConfigurableRouter, RouterConfig
+from ..safety import BasicSafetyPolicy, SafetyPolicy
+from ..teaching import TeachingModule
 
 
 class TeachYourPetEngine:

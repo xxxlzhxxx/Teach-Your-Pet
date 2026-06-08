@@ -3,9 +3,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Callable
 
-from .llm import HeuristicIntentProvider, LLMProvider
-from .memory import SceneStore
-from .models import ContextSnapshot, InteractionRoute, RouteDecision
+from ..core import ContextSnapshot, InteractionRoute, RouteDecision
+from ..memory import SceneStore
+from ..models import HeuristicIntentProvider, LLMProvider
 
 SignalFn = Callable[[ContextSnapshot, SceneStore], float]
 
@@ -180,7 +180,7 @@ def _question_to_toy(context: ContextSnapshot, scenes: SceneStore) -> float:
 
 
 def _matched_learned_scene(context: ContextSnapshot, scenes: SceneStore) -> float:
-    from .matching import best_scene_match
+    from ..matching import best_scene_match
 
     match = best_scene_match(context, scenes.list())
     return match[1] if match else 0.0

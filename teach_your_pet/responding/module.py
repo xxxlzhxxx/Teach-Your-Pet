@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from time import time
 
-from .llm import HeuristicResponseProvider, ResponseProvider
-from .matching import best_scene_match, can_recall_now
-from .memory import SceneStore
-from .models import ContextSnapshot, EngineConfig, ExpressionCommand, RespondDecision, SceneMemory, Skill
-from .safety import SafetyPolicy
+from ..core import ContextSnapshot, EngineConfig, ExpressionCommand, RespondDecision, SceneMemory, Skill
+from ..matching import best_scene_match, can_recall_now
+from ..memory import SceneStore
+from ..models import HeuristicResponseProvider, ResponseProvider
+from ..safety import SafetyPolicy
 
 
 class RespondModule:

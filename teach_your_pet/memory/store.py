@@ -4,7 +4,7 @@ from collections import deque
 from time import time
 from typing import Protocol
 
-from .models import ContextSnapshot, Event, LanguageState, SceneMemory, VisionObject
+from ..core import ContextSnapshot, Event, LanguageState, SceneMemory, VisionObject
 
 
 class SceneStore(Protocol):

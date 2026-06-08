@@ -18,6 +18,24 @@ Core modules:
 - Long-term memory: store `scene -> skills`.
 - Respond: retrieve learned scenes and execute skills.
 
+## Module layout
+
+Each SDK module lives in its own package directory:
+
+```text
+teach_your_pet/core        shared dataclasses and config
+teach_your_pet/models      model providers and provider protocols
+teach_your_pet/memory      short-term and long-term memory stores
+teach_your_pet/router      configurable intent routing
+teach_your_pet/teaching    scene formation and teaching flow
+teach_your_pet/responding  learned-scene response execution
+teach_your_pet/matching    scene matching and recall checks
+teach_your_pet/safety      learning and speaking safety policy
+teach_your_pet/engine      turnkey runtime facade
+```
+
+Tests are split by module under `tests/test_*.py`.
+
 ## Turnkey model configuration
 
 Teach-Your-Pet runs out of the box with a low-latency Ark seed mini default, and falls back to local heuristics when `ARK_API_KEY` or `openai` is unavailable.

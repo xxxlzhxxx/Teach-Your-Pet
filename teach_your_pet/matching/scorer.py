@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from time import time
 
-from .models import ContextSnapshot, SceneMemory
+from ..core import ContextSnapshot, SceneMemory
 
 
 def best_scene_match(context: ContextSnapshot, scenes: list[SceneMemory]) -> tuple[SceneMemory, float] | None:

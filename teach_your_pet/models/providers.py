@@ -5,7 +5,7 @@ import os
 import re
 from typing import Any, Protocol
 
-from .models import ChatModelConfig, ContextSnapshot, SceneMemory, Skill
+from ..core import ChatModelConfig, ContextSnapshot, SceneMemory, Skill
 
 
 class LLMProvider(Protocol):
@@ -283,7 +283,7 @@ class ModelRegistry:
         respond: ResponseProvider | None = None,
         config: "ModuleModelConfig | None" = None,
     ) -> None:
-        from .models import ModuleModelConfig
+        from ..core.types import ModuleModelConfig
 
         model_config = config or ModuleModelConfig()
         self.router = router or _provider_from_config(model_config.router, "router")

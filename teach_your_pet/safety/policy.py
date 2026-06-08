@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from .models import ContextSnapshot, EngineConfig, SceneMemory
+from ..core import ContextSnapshot, EngineConfig, SceneMemory
 
 
 class SafetyPolicy(Protocol):
